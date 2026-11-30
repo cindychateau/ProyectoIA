@@ -3,10 +3,13 @@
 #Uvicorn: implementar mi servidor web de manera local
 #Para ejecutar mi API: uvicorn main:app --reload, Otro puerto: uvicorn main:app --reload --port 8001
 
-from fastapi import FastAPI, status #importamos FastAPI
+from fastapi import FastAPI, status, HTTPException, Path #importamos FastAPI
 
 #Pydantic: Establecer clases y validar información (importar esquemas)
-from esquemas import Consulta, Respuesta
+from esquemas import Consulta, Respuesta, EstadoEnvio
+
+#Annotated es una forma de pegar metadatos y reglas de validación para un parámetro
+from typing import Annotated
 
 app = FastAPI(title="API de ejemplos en clase", version="0.1.0") #Construye mi aplicación
 
@@ -16,7 +19,7 @@ app = FastAPI(title="API de ejemplos en clase", version="0.1.0") #Construye mi a
 def bienvenido():
     return {"respuesta": "¡Bienvenido a FastAPI!"}
 
-#Parámetro de Consulta
+#Parámetro de Consulta / Query Parameter
 #http://127.0.0.1:8000/search?q=perritos
 @app.get("/search", tags=["busquedas"], summary="Búsqueda de término q")
 def search(q: str): #q = "perritos"
@@ -26,7 +29,7 @@ def search(q: str): #q = "perritos"
     #Parámetro de consulta para por ejemplo buscar algo en tu RAG
     return {"respuesta": f"Estás buscando: {q}"} #Estás buscando: perritos
 
-#Parámetro de Ruta
+#Parámetro de Ruta / Path Parameter
 #http://127.0.0.1:8000/busqueda/computadora
 @app.get("/busqueda/{termino}", tags=["busquedas"])
 def busqueda(termino: str): #termino = "computadora"
@@ -63,3 +66,35 @@ def consultar_v2(datos: Consulta):
         respuesta="No encuentro esa información en el manual",
         fuentes=["manual.pdf"]
     )
+
+#Base de datos simulada para buscar pedidos
+PEDIDOS = {
+    "PED-1001": "En tránsito",
+    "PED-1002": "Entregado"
+}
+
+@app.get(
+    "/envios/{pedido_id}",
+    response_model=EstadoEnvio,
+    summary="Consulta de envíos",
+    tags=["envios"]
+)
+def consultar_envio(
+    #Valido que la ruta (PATH) cumpla con el patrón establecido
+    pedido_id: Annotated[
+        str,
+        Path(
+            pattern=r"^PED-\d{4}$",
+            description="Identificador con formato PED-0000",
+            examples=["PED-1001"]
+        )
+    ]
+    ):
+    """
+    Devuelve el estado del pedido según los datos simulados.
+    """
+    estado = PEDIDOS.get(pedido_id)
+    if estado is None:
+        raise HTTPException(status_code=404, detail=f"No se encontró el pedido {pedido_id}")
+
+    return EstadoEnvio(pedido_id=pedido_id, estado=estado)
