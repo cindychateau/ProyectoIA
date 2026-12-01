@@ -11,7 +11,11 @@ from esquemas import Consulta, Respuesta, EstadoEnvio
 #Annotated es una forma de pegar metadatos y reglas de validación para un parámetro
 from typing import Annotated
 
+from errores import registrar
+
 app = FastAPI(title="API de ejemplos en clase", version="0.1.0") #Construye mi aplicación
+
+registrar(app) #Activar mis manejadores personalizados
 
 #@app.metodo("/ruta")
 #def funcion(): #Accion y respuesta que quiero entregar al usuario
@@ -96,5 +100,5 @@ def consultar_envio(
     estado = PEDIDOS.get(pedido_id)
     if estado is None:
         raise HTTPException(status_code=404, detail=f"No se encontró el pedido {pedido_id}")
-
+    
     return EstadoEnvio(pedido_id=pedido_id, estado=estado)
