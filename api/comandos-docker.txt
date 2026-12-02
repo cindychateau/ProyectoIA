@@ -1,0 +1,36 @@
+#Descargar la imagen (ir al supermercado)
+docker pull hello-world
+
+#Listar nuestras imágenes locales
+docker images
+
+#Crear y ejecutar un contenedor a partir de la imagen
+docker run hello-world
+
+#Darle un nombre propio (los nombres deben ser únicos en tu máquina)
+docker run --name primer-contenedor hello-world
+
+#Descargamos una imagen demostración web
+docker pull nginxdemos/hello
+
+# 2. La ejecutamos en segundo plano (-d = detached, dejarlo en segundo plano) y conectamos puertos (-p)
+# Mapea el puerto 8080 de tu computadora al puerto 80 interno del contenedor
+docker run -d -p 8080:80 --name servidor-web nginxdemos/hello
+
+#Revisamos que esté vivo
+docker ps
+
+#Detiene el contenedor
+docker stop servidor-web
+
+#Elimina los contenedores
+docker rm servidor-web primer-contenedor
+
+
+
+---- PARA EL PROYECTO
+#docker build: Crea una nueva imagen
+#--progress=plain: te muestra en terminal el proceso de la construcción. Si no lo agregara pusiera una barra de progreso nadamas
+#-t le agrega una etiqueta y le asignamos el nombre de api-clase con versión (para luego llamarlo)
+#el punto al final dice que en esta misma carpeta busque el Dockerfile
+docker build --progress=plain -t api-clase:0.1 .
