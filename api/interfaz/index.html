@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Asistente de soporte</title>
+<h1>Asistente de soporte</h1>
+<input id="q" size="40" placeholder="Escribe tu pregunta (ej. Devolucion?)">
+<button onclick="preguntar()">Preguntar</button>
+<pre id="r"></pre>
+<script>
+async function preguntar() {
+  const q = encodeURIComponent(document.getElementById("q").value);
+  const r = await fetch("/preguntar?texto=" + q);
+  document.getElementById("r").textContent = JSON.stringify(await r.json(), null, 2);
+}
+</script>

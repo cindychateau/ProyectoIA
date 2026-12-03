@@ -1,0 +1,35 @@
+name: proyecto-clase                # Prefijo para nombrar contenedores y la red privada
+
+services:                           # Lista de contenedores que forman la aplicación
+  api:                              # Nombre del primer servicio (será su host en la red)
+    build: .                        # Busca el Dockerfile en la carpeta raíz actual
+    image: api-clase:0.3            # Nombre y versión fija para la imagen resultante
+    environment:                    # Variables inyectadas al arrancar (fuera de la imagen)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+    ports:
+      - "8000:8000"                 # Puente: Puerto 8000 de tu PC -> Puerto 8000 del contenedor
+
+  interfaz:                         # Nombre del segundo servicio
+    build: ./interfaz               # Busca el Dockerfile dentro de la subcarpeta interfaz/
+    image: interfaz-clase:0.1
+    environment:
+      API_URL: http://api:8000      # Comunicación interna usando el nombre del servicio 'api'
+    ports:
+      - "8080:8000"                 # Puente: Puerto 8080 de tu PC -> Puerto 8000 de la interfaz
+    depends_on:                     # Control de dependencias de arranque
+      api:
+        condition: service_healthy  # No arranca hasta que /bienvenido de 'api' responda 200 OK
+  
+  # db:
+  #   image: postgres:16
+  #   container_name: db
+  #   restart: always
+  #   environment:
+  #     POSTGRES_USER: docker_django_user
+  #     POSTGRES_PASSWORD: hello_django
+  #     POSTGRES_DB: cats_django_dev
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql
+  #   ports:
+  #     - "5432:5432"
