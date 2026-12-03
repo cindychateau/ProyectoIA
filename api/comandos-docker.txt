@@ -42,3 +42,22 @@ docker build --progress=plain -t api-clase:0.1 .
 #-p 8000:8000: abre el puente de red de nuestra computadora y el contenedor. El primero es tu compu, segundo Uvicorn
 #Al final dice exactamente cuál es la imagen que debe utilizarse
 docker run -d --name mi-api -p 8000:8000 api-clase:0.2
+
+docker stop mi-api
+docker start mi-api
+
+----DOCKER COMPOSE
+docker compose config --quiet #Validación de sintaxis e indentación
+
+#--build: Obliga a reconstruir las imágenes si modificaste algún archivo .py o Dockerfile.
+#up: Crea la red privada, construye los contenedores, respeta el orden de depends_on e inicia los servicios.
+#-d (detached): Los deja corriendo en segundo plano para liberar tu terminal.
+docker compose up -d --build #por defecto busca: compose.yml o docker-compose.yml
+
+docker compose -f pepito.yml up #Nombre de archivo pepito.yml
+
+docker compose stop #Detiene
+
+docker compose start #Inicializo la red
+
+docker compose down #Elimina la red
