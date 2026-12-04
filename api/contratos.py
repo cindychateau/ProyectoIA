@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
 #Una Excepción que quiero que se levante cuando algo de mis "contratos" no se cumpla
-class ContratoIncumplido(Expection):
+class ContratoIncumplido(Exception):
     pass
 
 #Versión RELOADED de Fragmento (en el website)

@@ -23,7 +23,7 @@ class SimpleRetriever:
         consulta = query.lower()
         resultados = []
         for entrada in MANUAL:
-            if any(palabra in consulta for palabras in entrada["palabras"]):
+            if any(palabras in consulta for palabras in entrada["palabras"]):
                 resultados.append(
                     {
                         "page_content": entrada["page_content"],
@@ -38,7 +38,7 @@ class SimplePromptTemplate:
     def format(self, context: str, question: str) -> str:
         return (
             "Responde solo con el contexto. Si no alcanza, dilo \n"
-            f"Contexto: \n{context}\"
+            f"Contexto: \n{context}\n"
             f"Pregunta: {question}"
         )
 
