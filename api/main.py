@@ -13,6 +13,8 @@ from typing import Annotated
 
 from errores import registrar
 
+from cadena import chain
+
 app = FastAPI(title="API de ejemplos en clase", version="0.1.0") #Construye mi aplicación
 
 registrar(app) #Activar mis manejadores personalizados
@@ -61,15 +63,9 @@ def consultar_v1(datos: dict): #datos = {'pregunta': '¿Cuánto tengo para hacer
         tags=["consultas"],
         response_model=Respuesta)
 def consultar_v2(datos: Consulta):
-    if "devolucion" in datos.pregunta.lower():
-        return Respuesta(
-            respuesta="Tienes 30 días para la devolución.",
-            fuentes=["manual.pdf"]
-        )
-    return Respuesta(
-        respuesta="No encuentro esa información en el manual",
-        fuentes=["manual.pdf"]
-    )
+    #Consulta debe ser a mi cadena
+    texto, fuentes = chain.invoke(datos.pregunta)
+    return Respuesta(respuesta=texto, fuentes=fuentes)
 
 #Base de datos simulada para buscar pedidos
 PEDIDOS = {

@@ -30,7 +30,6 @@ class SimpleRetriever:
                         "metadata": {"source": entrada["source"]}
                     }
                 )
-        
         return resultados
 
 #PromptTemplate: Arma la instrucción paso al LLM

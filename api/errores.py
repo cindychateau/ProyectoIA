@@ -7,6 +7,8 @@ from fastapi.responses import JSONResponse #construir manualmente la respuesta d
 
 logger = logging.getLogger("servicio") #Guarda en consola del servidor lo que pasa internamente
 
+from contratos import ContratoIncumplido
+
 #Diccionario de códigos con etiquetas legibles
 CODIGOS = {
     404: "no_encontrado",
@@ -48,12 +50,18 @@ async def entrada_invalida(request, exc: RequestValidationError):
 
 #Manejador 3: 500 Internal Server Error (algo del servidor no funcionó correctamente)
 async def error_interno(request, exc: Exception):
+    #Quiero detectar si es un error de contrato incumplido
+    if isinstance(exc, ContratoIncumplido):
+        detalle = str(exc)
+    else:
+        detalle = type(exc).__name__
+
     # Registramos el fallo real EN EL SERVIDOR para que los programadores lo investiguen
     logger.error(
         "error interno en %s %s: %s",
         request.method,
         request.url.path,
-        type(exc).__name__,
+        detalle,
     )
     # SEGURIDAD: Al cliente le damos un mensaje genérico para no filtrar rutas, SQL ni contraseñas
     return error(500, "error_interno", "Ocurrio un error inesperado.")
