@@ -47,12 +47,9 @@ class FakeChatModel:
     #Utiliza el método invoca para recibir el prompt
     def invoke(self, prompt: str) -> dict:
         #Divide el contexto y la pregunta
-        _, _, resto = prompt.partition("Contexto:\n")
-        contexto, _, _ = resto.partition("\nPregunta:")
-        lineas = [
-            ln[2:] for ln in contexto.splitlines() if ln[:2] == "- "
-        ]
-
+        _, _, resto = prompt.partition("Contexto:")
+        contexto, _, _ = resto.partition("Pregunta:")
+        lineas = [ln.strip()[2:] for ln in contexto.splitlines() if ln.strip().startswith("- ")]
         respuesta = lineas[0] if lineas else SIN_INFORMACION
 
         return {"content": respuesta}
